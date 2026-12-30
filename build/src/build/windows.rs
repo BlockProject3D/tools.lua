@@ -1,4 +1,4 @@
-// Copyright (c) 2025, BlockProject 3D
+// Copyright (c) 2026, BlockProject 3D
 //
 // All rights reserved.
 //
@@ -41,7 +41,7 @@ impl Build for Windows {
         cmd.arg("/C").arg("msvcbuild.bat");
         let cl = cc::windows_registry::find_tool(info.target_name(), "cl.exe")
             .ok_or(Error::other("unable to find cl.exe"))?;
-        for (k, v) in cl.env() {
+        for (k, v) in cl.get_envs() {
             cmd.env(k, v);
         }
         if info.target_name().contains("aarch64") {

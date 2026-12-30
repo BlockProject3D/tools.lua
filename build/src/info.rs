@@ -1,4 +1,4 @@
-// Copyright (c) 2025, BlockProject 3D
+// Copyright (c) 2026, BlockProject 3D
 //
 // All rights reserved.
 //
@@ -26,6 +26,7 @@
 // NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS
 // SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
+use std::ffi::OsStr;
 use crate::Target;
 use crate::build::{Build, Lib, Linux, MacOS, Windows};
 use std::io::Error;
@@ -49,7 +50,13 @@ const VERSION: &str = "version = \"";
 impl<'a> BuildInfo<'a> {
     pub fn new(base: BuildInfoBase<'a>) -> std::io::Result<Self> {
         let manifest = std::fs::read_to_string(base.manifest)?;
-        let target_dir = base.build_dir.join("../../../..");
+        let mut target_dir: PathBuf = base.build_dir.into();
+        while target_dir.file_name() != Some(OsStr::new("debug")) && target_dir.file_name() != Some(OsStr::new("release")) {
+            match target_dir.parent() {
+                Some(parent) => target_dir = parent.into(),
+                None => break,
+            }
+        }
         let start = manifest
             .find(VERSION)
             .ok_or(Error::other("failed to find crate version"))?;
