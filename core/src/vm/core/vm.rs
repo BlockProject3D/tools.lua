@@ -33,7 +33,7 @@ use crate::ffi::lua::{
 use crate::util::core::AnyStr;
 use crate::vm::core::debug::DebugRegistry;
 use crate::vm::core::util::{handle_syntax_error, pcall, push_error_handler};
-use crate::vm::core::{Load, LoadString};
+use crate::vm::core::Load;
 use crate::vm::error::Error;
 use crate::vm::thread::core::Thread;
 use crate::vm::userdata::core::Registry;
