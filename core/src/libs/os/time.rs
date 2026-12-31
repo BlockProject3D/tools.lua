@@ -1,4 +1,4 @@
-// Copyright (c) 2025, BlockProject 3D
+// Copyright (c) 2026, BlockProject 3D
 //
 // All rights reserved.
 //
@@ -37,7 +37,7 @@ use crate::{decl_lib_func, decl_userdata, impl_userdata};
 use bp3d_os::time::{LocalOffsetDateTime, MonthExt};
 use bp3d_util::simple_error;
 use time::error::{ComponentRange, Format, InvalidFormatDescription};
-use time::format_description::parse;
+use super::compat::parse;
 use time::{Date, Duration, Month, OffsetDateTime, PrimitiveDateTime, UtcOffset};
 
 simple_error! {

@@ -1,4 +1,4 @@
-// Copyright (c) 2025, BlockProject 3D
+// Copyright (c) 2026, BlockProject 3D
 //
 // All rights reserved.
 //
@@ -36,8 +36,15 @@ use crate::vm::Vm;
 use bp3d_os::time::{LocalUtcOffset, MonthExt};
 use bp3d_util::simple_error;
 use std::time::Instant;
-use time::format_description::parse;
-use time::{Date, Month, OffsetDateTime, PrimitiveDateTime, Time, UtcOffset};
+use time::format_description::{parse_borrowed, BorrowedFormatItem};
+use time::{error, Date, Month, OffsetDateTime, PrimitiveDateTime, Time, UtcOffset};
+
+// Very nice thanks to whoever took the amazing decision of code duplication in the time crate...
+// Simplicity is always better than bullcrap garbage borrowed with whatever nonsense const generic.
+#[inline]
+pub(super) fn parse(s: &str) -> Result<Vec<BorrowedFormatItem<'_>>, error::InvalidFormatDescription> {
+    parse_borrowed::<1>(s)
+}
 
 enum TableOrString<'a> {
     Table(Table<'a>),
