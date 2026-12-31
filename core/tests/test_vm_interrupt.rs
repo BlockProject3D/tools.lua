@@ -1,4 +1,4 @@
-// Copyright (c) 2025, BlockProject 3D
+// Copyright (c) 2026, BlockProject 3D
 //
 // All rights reserved.
 //
@@ -37,7 +37,7 @@ fn test_vm_interrupt() {
     let (signal, handle) = interrupt::spawn_interruptible(|vm| {
         bp3d_lua::libs::os::Compat.register(vm).unwrap();
         // Run the malicious code.
-        vm.run_code::<()>(
+        vm.run(
             c"
             local tbl = {}
             while (true) do

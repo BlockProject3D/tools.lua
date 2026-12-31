@@ -1,4 +1,4 @@
-// Copyright (c) 2025, BlockProject 3D
+// Copyright (c) 2026, BlockProject 3D
 //
 // All rights reserved.
 //
@@ -162,10 +162,10 @@ decl_lib_func! {
 fn test_vm_userdata_forgot_reg() {
     let vm = RootVm::new();
     vm.set_global(c"MyInt", RFunction::wrap(my_int)).unwrap();
-    vm.run_code::<()>(c"a = MyInt(123)").unwrap();
-    vm.run_code::<()>(c"b = MyInt(456)").unwrap();
-    assert!(vm.run_code::<bool>(c"return a < b").is_err());
-    assert!(vm.run_code::<bool>(c"return a + b").is_err());
+    vm.run(c"a = MyInt(123)").unwrap();
+    vm.run(c"b = MyInt(456)").unwrap();
+    assert!(vm.eval::<bool>(c"return a < b").is_err());
+    assert!(vm.eval::<bool>(c"return a + b").is_err());
 }
 
 #[test]
@@ -226,25 +226,25 @@ fn test_vm_userdata_base(vm: &Vm) {
     assert_eq!(top, vm.top());
     vm.set_global(c"MyInt", RFunction::wrap(my_int)).unwrap();
     assert_eq!(top, vm.top());
-    vm.run_code::<()>(c"a = MyInt(123)").unwrap();
-    vm.run_code::<()>(c"b = MyInt(456)").unwrap();
-    vm.run_code::<()>(c"c = MyInt(456)").unwrap();
-    assert_eq!(vm.run_code::<bool>(c"return a == b").unwrap(), false);
-    assert_eq!(vm.run_code::<bool>(c"return b == c").unwrap(), true);
-    assert_eq!(vm.run_code::<bool>(c"return a < b").unwrap(), true);
-    assert_eq!(vm.run_code::<bool>(c"return b > a").unwrap(), true);
-    assert_eq!(vm.run_code::<&MyInt>(c"return a + b").unwrap().0, 579);
+    vm.run(c"a = MyInt(123)").unwrap();
+    vm.run(c"b = MyInt(456)").unwrap();
+    vm.run(c"c = MyInt(456)").unwrap();
+    assert_eq!(vm.eval::<bool>(c"return a == b").unwrap(), false);
+    assert_eq!(vm.eval::<bool>(c"return b == c").unwrap(), true);
+    assert_eq!(vm.eval::<bool>(c"return a < b").unwrap(), true);
+    assert_eq!(vm.eval::<bool>(c"return b > a").unwrap(), true);
+    assert_eq!(vm.eval::<&MyInt>(c"return a + b").unwrap().0, 579);
     assert_eq!(
-        vm.run_code::<&str>(c"return (a + b):tostring()").unwrap(),
+        vm.eval::<&str>(c"return (a + b):tostring()").unwrap(),
         "579"
     );
     assert_eq!(
-        vm.run_code::<RawNumber>(c"return (a + b):tonumber()")
+        vm.eval::<RawNumber>(c"return (a + b):tonumber()")
             .unwrap(),
         579.0
     );
     assert_eq!(
-        vm.run_code::<RawNumber>(c"return a.tonumber(b)").unwrap(),
+        vm.eval::<RawNumber>(c"return a.tonumber(b)").unwrap(),
         456.0
     );
     assert_eq!(top + 8, vm.top());
@@ -263,25 +263,25 @@ fn test_vm_userdata_base2(vm: &Vm) {
             .unwrap();
     }
     assert_eq!(top, vm.top());
-    vm.run_code::<()>(c"a = MyInt.new(123)").unwrap();
-    vm.run_code::<()>(c"b = MyInt.new(456)").unwrap();
-    vm.run_code::<()>(c"c = MyInt.new(456)").unwrap();
-    assert_eq!(vm.run_code::<bool>(c"return a == b").unwrap(), false);
-    assert_eq!(vm.run_code::<bool>(c"return b == c").unwrap(), true);
-    assert_eq!(vm.run_code::<bool>(c"return a < b").unwrap(), true);
-    assert_eq!(vm.run_code::<bool>(c"return b > a").unwrap(), true);
-    assert_eq!(vm.run_code::<&MyInt>(c"return a + b").unwrap().0, 579);
+    vm.run(c"a = MyInt.new(123)").unwrap();
+    vm.run(c"b = MyInt.new(456)").unwrap();
+    vm.run(c"c = MyInt.new(456)").unwrap();
+    assert_eq!(vm.eval::<bool>(c"return a == b").unwrap(), false);
+    assert_eq!(vm.eval::<bool>(c"return b == c").unwrap(), true);
+    assert_eq!(vm.eval::<bool>(c"return a < b").unwrap(), true);
+    assert_eq!(vm.eval::<bool>(c"return b > a").unwrap(), true);
+    assert_eq!(vm.eval::<&MyInt>(c"return a + b").unwrap().0, 579);
     assert_eq!(
-        vm.run_code::<&str>(c"return (a + b):tostring()").unwrap(),
+        vm.eval::<&str>(c"return (a + b):tostring()").unwrap(),
         "579"
     );
     assert_eq!(
-        vm.run_code::<RawNumber>(c"return (a + b):tonumber()")
+        vm.eval::<RawNumber>(c"return (a + b):tonumber()")
             .unwrap(),
         579.0
     );
     assert_eq!(
-        vm.run_code::<RawNumber>(c"return a.tonumber(b)").unwrap(),
+        vm.eval::<RawNumber>(c"return a.tonumber(b)").unwrap(),
         456.0
     );
     assert_eq!(top + 8, vm.top());
@@ -300,25 +300,25 @@ fn test_vm_userdata_base3(vm: &Vm) {
             .unwrap();
     }
     assert_eq!(top, vm.top());
-    vm.run_code::<()>(c"a = MyInt.new(123)").unwrap();
-    vm.run_code::<()>(c"b = MyInt.new(456)").unwrap();
-    vm.run_code::<()>(c"c = MyInt.new(456)").unwrap();
-    assert_eq!(vm.run_code::<bool>(c"return a == b").unwrap(), false);
-    assert_eq!(vm.run_code::<bool>(c"return b == c").unwrap(), true);
-    assert_eq!(vm.run_code::<bool>(c"return a < b").unwrap(), true);
-    assert_eq!(vm.run_code::<bool>(c"return b > a").unwrap(), true);
-    assert_eq!(vm.run_code::<&MyInt>(c"return a + b").unwrap().0, 579);
+    vm.run(c"a = MyInt.new(123)").unwrap();
+    vm.run(c"b = MyInt.new(456)").unwrap();
+    vm.run(c"c = MyInt.new(456)").unwrap();
+    assert_eq!(vm.eval::<bool>(c"return a == b").unwrap(), false);
+    assert_eq!(vm.eval::<bool>(c"return b == c").unwrap(), true);
+    assert_eq!(vm.eval::<bool>(c"return a < b").unwrap(), true);
+    assert_eq!(vm.eval::<bool>(c"return b > a").unwrap(), true);
+    assert_eq!(vm.eval::<&MyInt>(c"return a + b").unwrap().0, 579);
     assert_eq!(
-        vm.run_code::<&str>(c"return (a + b):tostring()").unwrap(),
+        vm.eval::<&str>(c"return (a + b):tostring()").unwrap(),
         "579"
     );
     assert_eq!(
-        vm.run_code::<RawNumber>(c"return (a + b):tonumber()")
+        vm.eval::<RawNumber>(c"return (a + b):tonumber()")
             .unwrap(),
         579.0
     );
     assert_eq!(
-        vm.run_code::<RawNumber>(c"return a.tonumber(b)").unwrap(),
+        vm.eval::<RawNumber>(c"return a.tonumber(b)").unwrap(),
         456.0
     );
     assert_eq!(top + 8, vm.top());
@@ -343,7 +343,7 @@ fn test_vm_userdata_security1() {
     {
         let vm = RootVm::new();
         test_vm_userdata_base(&vm);
-        vm.run_code::<()>(c"getmetatable(a).__gc = function() print(\"Lua has hacked Rust\") end")
+        vm.run(c"getmetatable(a).__gc = function() print(\"Lua has hacked Rust\") end")
             .unwrap_err();
     }
     assert_eq!(unsafe { DROP_COUNTER }, 6);
@@ -356,7 +356,7 @@ fn test_vm_userdata_security2() {
     {
         let vm = RootVm::new();
         test_vm_userdata_base(&vm);
-        vm.run_code::<()>(c"a.__gc = function() print(\"Lua has hacked Rust\") end")
+        vm.run(c"a.__gc = function() print(\"Lua has hacked Rust\") end")
             .unwrap_err();
     }
     assert_eq!(unsafe { DROP_COUNTER }, 6);
@@ -369,7 +369,7 @@ fn test_vm_userdata_security3() {
     {
         let vm = RootVm::new();
         test_vm_userdata_base(&vm);
-        vm.run_code::<()>(c"setmetatable(a, nil)").unwrap_err();
+        vm.run(c"setmetatable(a, nil)").unwrap_err();
     }
     assert_eq!(unsafe { DROP_COUNTER }, 6);
     assert_eq!(unsafe { LUA_DROP_COUNTER }, 6);
@@ -381,7 +381,7 @@ fn test_vm_userdata_security4() {
     {
         let vm = RootVm::new();
         test_vm_userdata_base(&vm);
-        vm.run_code::<()>(
+        vm.run(
             c"
             local func = a.tonumber
             local tbl = {}
@@ -401,7 +401,7 @@ fn test_vm_userdata_security5() {
     {
         let vm = RootVm::new();
         test_vm_userdata_base(&vm);
-        vm.run_code::<()>(
+        vm.run(
             c"
             rawset(a, '__gc', nil)
         ",
@@ -448,7 +448,7 @@ fn test_vm_userdata_statics() {
     {
         let vm = RootVm::new();
         test_vm_userdata_base2(&vm);
-        vm.run_code::<()>(
+        vm.run(
             c"
             MyInt.__gc = function() print(\"Lua has hacked Rust\") end
             MyInt.__metatable = function() print(\"Lua has hacked Rust\") end
@@ -469,7 +469,7 @@ fn test_vm_userdata_statics_2() {
     {
         let vm = RootVm::new();
         test_vm_userdata_base2(&vm);
-        vm.run_code::<()>(
+        vm.run(
             c"
             assert(a[0] == 123)
             assert(a[1] == nil)
@@ -488,7 +488,7 @@ fn test_vm_userdata_security6() {
     {
         let vm = RootVm::new();
         test_vm_userdata_base(&vm);
-        vm.run_code::<()>(c"a.__index.__gc = function() print(\"Lua has hacked Rust\") end")
+        vm.run(c"a.__index.__gc = function() print(\"Lua has hacked Rust\") end")
             .unwrap_err();
     }
     assert_eq!(unsafe { DROP_COUNTER }, 6);
@@ -501,7 +501,7 @@ fn test_vm_userdata_security7() {
     {
         let vm = RootVm::new();
         test_vm_userdata_base2(&vm);
-        vm.run_code::<()>(c"getmetatable(a).__gc = function() print(\"Lua has hacked Rust\") end")
+        vm.run(c"getmetatable(a).__gc = function() print(\"Lua has hacked Rust\") end")
             .unwrap_err();
     }
     assert_eq!(unsafe { DROP_COUNTER }, 6);
@@ -514,7 +514,7 @@ fn test_vm_userdata_security8() {
     {
         let vm = RootVm::new();
         test_vm_userdata_base3(&vm);
-        vm.run_code::<()>(c"getmetatable(a).__gc = function() error(\"Lua has hacked Rust\") end")
+        vm.run(c"getmetatable(a).__gc = function() error(\"Lua has hacked Rust\") end")
             .unwrap_err();
     }
     assert_eq!(unsafe { DROP_COUNTER }, 6);
@@ -527,7 +527,7 @@ fn test_vm_userdata_security9() {
     {
         let vm = RootVm::new();
         test_vm_userdata_base(&vm);
-        vm.run_code::<()>(c"a:__gc()").unwrap();
+        vm.run(c"a:__gc()").unwrap();
     }
     assert_eq!(unsafe { DROP_COUNTER }, 6);
     assert_eq!(unsafe { LUA_DROP_COUNTER }, 6);
@@ -539,7 +539,7 @@ fn test_vm_userdata_security10() {
     {
         let vm = RootVm::new();
         test_vm_userdata_base(&vm);
-        vm.run_code::<()>(c"a.__gc(a)").unwrap();
+        vm.run(c"a.__gc(a)").unwrap();
     }
     assert_eq!(unsafe { DROP_COUNTER }, 6);
     assert_eq!(unsafe { LUA_DROP_COUNTER }, 6);

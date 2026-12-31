@@ -1,4 +1,4 @@
-// Copyright (c) 2025, BlockProject 3D
+// Copyright (c) 2026, BlockProject 3D
 //
 // All rights reserved.
 //
@@ -48,7 +48,7 @@ fn test_vm_threads_yield_lua() {
     let obj = Shared::new(Cell::new(0));
     vm.set_global(c"increment", increment(Rc::from_rust(&vm, obj.clone())))
         .unwrap();
-    vm.run_code::<()>(
+    vm.run(
         c"
         CO = coroutine.create(function()
             increment()
@@ -97,7 +97,7 @@ fn test_vm_threads_yield_rust_fail() {
     vm.set_global(c"my_yield", RFunction::wrap(my_yield))
         .unwrap();
     let res = vm
-        .run_code::<()>(c"my_yield()")
+        .run(c"my_yield()")
         .unwrap_err()
         .into_runtime()
         .unwrap();
@@ -116,7 +116,7 @@ fn test_vm_threads_yield_rust() {
         .unwrap();
     vm.set_global(c"my_yield", RFunction::wrap(my_yield))
         .unwrap();
-    vm.run_code::<()>(
+    vm.run(
         c"
         CO = coroutine.create(function()
             increment()
@@ -153,7 +153,7 @@ fn test_vm_threads_with_yield_value_lua() {
     let obj = Shared::new(Cell::new(0));
     vm.set_global(c"increment", increment(Rc::from_rust(&vm, obj.clone())))
         .unwrap();
-    vm.run_code::<()>(
+    vm.run(
         c"
         CO = coroutine.create(function()
             increment()
@@ -180,7 +180,7 @@ fn test_vm_threads_with_yield_value_rust() {
         .unwrap();
     vm.set_global(c"my_yield", RFunction::wrap(my_yield2))
         .unwrap();
-    vm.run_code::<()>(
+    vm.run(
         c"
         CO = coroutine.create(function()
             increment()
@@ -205,7 +205,7 @@ fn test_vm_threads_with_yield_value_unsafe() {
     let obj = Shared::new(Cell::new(0));
     vm.set_global(c"increment", increment(Rc::from_rust(&vm, obj.clone())))
         .unwrap();
-    vm.run_code::<()>(
+    vm.run(
         c"
         CO = coroutine.create(function()
             increment()
@@ -224,8 +224,8 @@ fn test_vm_threads_with_yield_value_unsafe() {
     let s: String = thread.as_thread().resume(()).unwrap().data;
     let s2: String = thread.as_thread().resume(()).unwrap().data;
     let s3: String = thread.as_thread().resume(()).unwrap().data;
-    vm.run_code::<()>(c"CO = nil; collectgarbage()").unwrap();
-    vm.run_code::<()>(
+    vm.run(c"CO = nil; collectgarbage()").unwrap();
+    vm.run(
         c"
         CO = coroutine.create(function()
             increment()
@@ -253,7 +253,7 @@ fn test_vm_threads_set_function() {
     let obj = Shared::new(Cell::new(0));
     vm.set_global(c"increment", increment(Rc::from_rust(&vm, obj.clone())))
         .unwrap();
-    vm.run_code::<()>(c"function ThreadMain() increment() coroutine.yield() increment() end")
+    vm.run(c"function ThreadMain() increment() coroutine.yield() increment() end")
         .unwrap();
     let main_fn: Function = vm.get_global(c"ThreadMain").unwrap();
     let thread = Thread::new(&vm);

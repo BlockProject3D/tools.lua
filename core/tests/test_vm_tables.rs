@@ -50,15 +50,15 @@ fn test_vm_tables() {
     .unwrap();
     let new_top = vm.top();
     assert_eq!(top, new_top);
-    let v = vm.run_code::<f64>(c"return myTable.c");
+    let v = vm.eval::<f64>(c"return myTable.c");
     assert!(v.is_err());
-    let v = vm.run_code::<f64>(c"return myTable.a");
+    let v = vm.eval::<f64>(c"return myTable.a");
     assert!(v.is_ok());
     assert_eq!(v.unwrap(), 0.42);
-    let v = vm.run_code::<&str>(c"return myTable.b");
+    let v = vm.eval::<&str>(c"return myTable.b");
     assert!(v.is_ok());
     assert_eq!(v.unwrap(), "My great string");
-    let v = vm.run_code::<i64>(c"return myTable.sub.whatever");
+    let v = vm.eval::<i64>(c"return myTable.sub.whatever");
     assert!(v.is_ok());
     assert_eq!(v.unwrap(), 42);
     vm.clear();
@@ -69,7 +69,7 @@ fn test_vm_tables() {
         assert_eq!(tbl.len(), 3);
         let v: f64 = tbl.get(c"a")?;
         assert_eq!(v, 0.42);
-        let v = vm.run_code::<&str>(c"return myTable.b")?;
+        let v = vm.eval::<&str>(c"return myTable.b")?;
         assert_eq!(v, "My great string");
         {
             let v: f64 = tbl.get(c"a")?;

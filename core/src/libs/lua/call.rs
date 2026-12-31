@@ -1,4 +1,4 @@
-// Copyright (c) 2025, BlockProject 3D
+// Copyright (c) 2026, BlockProject 3D
 //
 // All rights reserved.
 //
@@ -38,7 +38,7 @@ decl_lib_func! {
     fn pcall(vm: &Vm, func: Function) -> UncheckedAnyReturn {
         let top = vm.top();
         true.into_param(vm);
-        let ret = func.call::<AnyParam>(());
+        let ret = func.eval::<AnyParam>(());
         let new_top = vm.top();
         match ret {
             Ok(_) => unsafe { UncheckedAnyReturn::new(vm, (new_top - top) as _) },

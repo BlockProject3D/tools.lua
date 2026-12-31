@@ -1,4 +1,4 @@
-// Copyright (c) 2025, BlockProject 3D
+// Copyright (c) 2026, BlockProject 3D
 //
 // All rights reserved.
 //
@@ -73,7 +73,7 @@ fn test_vm_fast_closure() {
     let top = vm.top();
     vm.set_global(c"test", test("this is a test")).unwrap();
     assert_eq!(top, vm.top());
-    let s: &str = vm.run_code(c"return test(42.42)").unwrap();
+    let s: &str = vm.eval(c"return test(42.42)").unwrap();
     assert_eq!(s, "this is a test: 42.42");
 }
 
@@ -84,7 +84,7 @@ fn test_vm_rust_closure() {
     let closure = RClosure::from_rust(&vm, |val: f32| format!("this is a test: {}", val));
     vm.set_global(c"test", closure).unwrap();
     assert_eq!(top, vm.top());
-    let s: &str = vm.run_code(c"return test(42.42)").unwrap();
+    let s: &str = vm.eval(c"return test(42.42)").unwrap();
     assert_eq!(s, "this is a test: 42.42");
 }
 
@@ -104,7 +104,7 @@ fn test_vm_context() {
             .unwrap();
     }
     assert_eq!(top, vm.top());
-    let res = vm.run_code::<()>(c"context.set_value(42)");
+    let res = vm.run(c"context.set_value(42)");
     assert!(res.is_err());
     assert_eq!(
         res.unwrap_err().into_runtime().unwrap().msg(),
@@ -117,9 +117,9 @@ fn test_vm_context() {
     let mut cell = CellMut::new(ctx);
     {
         let _obj = cell.bind(&mut obj);
-        vm.run_code::<()>(c"context.set_value(42)").unwrap();
+        vm.run(c"context.set_value(42)").unwrap();
     }
-    let res = vm.run_code::<()>(c"context.set_value(84)");
+    let res = vm.run(c"context.set_value(84)");
     assert!(res.is_err());
     assert_eq!(
         res.unwrap_err().into_runtime().unwrap().msg(),
@@ -128,19 +128,19 @@ fn test_vm_context() {
     assert_eq!(obj.value, 42);
     {
         let _obj = cell.bind(&mut obj);
-        vm.run_code::<()>(c"assert(context.pop() == nil)").unwrap();
-        vm.run_code::<()>(c"context.push(1)").unwrap();
-        vm.run_code::<()>(c"context.push(2)").unwrap();
-        vm.run_code::<()>(c"context.push(3)").unwrap();
+        vm.run(c"assert(context.pop() == nil)").unwrap();
+        vm.run(c"context.push(1)").unwrap();
+        vm.run(c"context.push(2)").unwrap();
+        vm.run(c"context.push(3)").unwrap();
     }
     assert_eq!(obj.value3.len(), 3);
     {
         let _obj = cell.bind(&mut obj);
-        vm.run_code::<()>(c"assert(context.pop() == 3)").unwrap();
-        vm.run_code::<()>(c"assert(context.pop() == 2)").unwrap();
-        vm.run_code::<()>(c"assert(context.pop() == 1)").unwrap();
-        vm.run_code::<()>(c"assert(context.pop() == nil)").unwrap();
-        vm.run_code::<()>(c"assert(context.pop() == nil)").unwrap();
+        vm.run(c"assert(context.pop() == 3)").unwrap();
+        vm.run(c"assert(context.pop() == 2)").unwrap();
+        vm.run(c"assert(context.pop() == 1)").unwrap();
+        vm.run(c"assert(context.pop() == nil)").unwrap();
+        vm.run(c"assert(context.pop() == nil)").unwrap();
     }
     assert_eq!(obj.value3.len(), 0);
     assert_eq!(top, vm.top());
@@ -154,7 +154,7 @@ fn test_vm_rust_closure_2() {
         RClosure::from_rust_temporary(&vm, |val: f32| format!("this is a test: {}", val));
     vm.set_global(c"test", closure).unwrap();
     assert_eq!(top, vm.top());
-    let s: &str = vm.run_code(c"return test(42.42)").unwrap();
+    let s: &str = vm.eval(c"return test(42.42)").unwrap();
     assert_eq!(s, "this is a test: 42.42");
 }
 
@@ -168,11 +168,11 @@ fn test_vm_rust_closure_3() {
         vm.set_global(c"test", fun)?;
         let (fun2, _guard) = RClosure::from_rust_temporary(vm, |val: i32| br.set(val));
         vm.set_global(c"test2", fun2)?;
-        vm.run_code::<()>(c"assert(test() == 0)")?;
-        vm.run_code::<()>(c"test2(42)")
+        vm.run(c"assert(test() == 0)")?;
+        vm.run(c"test2(42)")
     })
     .unwrap();
-    assert!(vm.run_code::<()>(c"test()").is_err());
-    assert!(vm.run_code::<()>(c"test2(4242)").is_err());
+    assert!(vm.run(c"test()").is_err());
+    assert!(vm.run(c"test2(4242)").is_err());
     assert_eq!(value.get(), 42);
 }

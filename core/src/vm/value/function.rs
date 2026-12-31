@@ -1,4 +1,4 @@
-// Copyright (c) 2025, BlockProject 3D
+// Copyright (c) 2026, BlockProject 3D
 //
 // All rights reserved.
 //
@@ -114,7 +114,11 @@ unsafe impl IntoLua for Function<'_> {
 }
 
 impl Function<'_> {
-    pub fn call<'b, R: FromLua<'b>>(&'b self, value: impl IntoLua) -> crate::vm::Result<R> {
+    pub fn call(&self, value: impl IntoLua) -> crate::vm::Result<()> {
+        self.eval(value)
+    }
+
+    pub fn eval<'b, R: FromLua<'b>>(&'b self, value: impl IntoLua) -> crate::vm::Result<R> {
         let pos = unsafe { push_error_handler(self.vm.as_ptr()) };
         unsafe {
             lua_pushvalue(self.vm.as_ptr(), self.index);

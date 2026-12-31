@@ -56,7 +56,7 @@ impl Load for BrokenReader {
 }
 
 fn run_assert_err(vm: &Vm, obj: impl Load, err_msg: &str) {
-    let res = vm.run::<()>(obj);
+    let res = vm.run(obj);
     assert!(res.is_err());
     let err = res.unwrap_err().into_runtime().unwrap();
     assert_eq!(err.msg(), err_msg);
@@ -77,7 +77,7 @@ fn test_vm_run() {
         "[string \"return 1 + b\"]:1: attempt to perform arithmetic on global 'b' (a nil value)",
     );
     run_assert_err(&vm, Code::new("this is an amazingly long text which should get truncated我", b"return 1 + b"), "this is an amazingly long text which should get truncated:1: attempt to perform arithmetic on global 'b' (a nil value)");
-    let err = vm.run::<()>(BrokenReader).unwrap_err();
+    let err = vm.run(BrokenReader).unwrap_err();
     assert_eq!(
         err.to_string(),
         "loader error: rust error: error in error handler"
@@ -88,16 +88,16 @@ fn test_vm_run() {
         "basic.lua:2: nope",
     );
     let err = vm
-        .run::<()>(Script::from_path("./tests/lua/broken.lua").unwrap())
+        .run(Script::from_path("./tests/lua/broken.lua").unwrap())
         .unwrap_err();
     assert_eq!(
         err.to_string(),
         "syntax error: broken.lua:2: '(' expected near 'end'"
     );
-    vm.run::<()>(Script::from_path("./tests/lua/class.lua").unwrap())
+    vm.run(Script::from_path("./tests/lua/class.lua").unwrap())
         .unwrap();
-    let func = vm.load_code(c"return 1 + b").unwrap();
-    func.call::<()>(()).unwrap_err();
+    let func = vm.load(c"return 1 + b").unwrap();
+    func.call(()).unwrap_err();
     assert_eq!(vm.top(), top + 1);
 }
 
@@ -110,13 +110,13 @@ decl_lib_func! {
 #[test]
 fn test_vm_bools() {
     let vm = RootVm::new();
-    assert_eq!(vm.run_code::<bool>(c"return true").unwrap(), true);
-    assert_eq!(vm.run_code::<bool>(c"return false").unwrap(), false);
-    assert_eq!(vm.run_code::<Option<bool>>(c"return nil").unwrap(), None);
-    assert_eq!(vm.run_code::<Option<bool>>(c"return true").unwrap(), Some(true));
-    assert_eq!(vm.run_code::<Option<bool>>(c"return false").unwrap(), Some(false));
+    assert_eq!(vm.eval::<bool>(c"return true").unwrap(), true);
+    assert_eq!(vm.eval::<bool>(c"return false").unwrap(), false);
+    assert_eq!(vm.eval::<Option<bool>>(c"return nil").unwrap(), None);
+    assert_eq!(vm.eval::<Option<bool>>(c"return true").unwrap(), Some(true));
+    assert_eq!(vm.eval::<Option<bool>>(c"return false").unwrap(), Some(false));
     vm.set_global(c"test_func", RFunction::wrap(test_func)).unwrap();
-    assert_eq!(vm.run_code::<bool>(c"return test_func(nil)").unwrap(), false);
-    assert_eq!(vm.run_code::<bool>(c"return test_func(true)").unwrap(), true);
-    assert_eq!(vm.run_code::<bool>(c"return test_func(false)").unwrap(), false);
+    assert_eq!(vm.eval::<bool>(c"return test_func(nil)").unwrap(), false);
+    assert_eq!(vm.eval::<bool>(c"return test_func(true)").unwrap(), true);
+    assert_eq!(vm.eval::<bool>(c"return test_func(false)").unwrap(), false);
 }

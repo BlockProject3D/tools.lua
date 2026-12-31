@@ -1,4 +1,4 @@
-// Copyright (c) 2025, BlockProject 3D
+// Copyright (c) 2026, BlockProject 3D
 //
 // All rights reserved.
 //
@@ -33,14 +33,14 @@ use bp3d_lua::vm::RootVm;
 fn test_vm_u53() {
     let vm = RootVm::new();
     let top = vm.top();
-    let val: UInt53 = vm.run_code(c"return 2^53-1").unwrap();
+    let val: UInt53 = vm.eval(c"return 2^53-1").unwrap();
     assert_eq!(val, UInt53::MAX);
     vm.set_global(c"UINT53_MAX", UInt53::MAX).unwrap();
     assert_eq!(
-        vm.run_code::<&str>(c"return tostring(UINT53_MAX)").unwrap(),
+        vm.eval::<&str>(c"return tostring(UINT53_MAX)").unwrap(),
         "9.007199254741e+15"
     );
-    vm.run_code::<()>(c"assert(UINT53_MAX == 2^53-1)").unwrap();
+    vm.run(c"assert(UINT53_MAX == 2^53-1)").unwrap();
     assert_eq!(top + 2, vm.top());
 }
 
@@ -48,21 +48,21 @@ fn test_vm_u53() {
 fn test_vm_i53() {
     let vm = RootVm::new();
     let top = vm.top();
-    let val: Int53 = vm.run_code(c"return 2^52-1").unwrap();
+    let val: Int53 = vm.eval(c"return 2^52-1").unwrap();
     assert_eq!(val, Int53::MAX);
-    let val: Int53 = vm.run_code(c"return -2^52").unwrap();
+    let val: Int53 = vm.eval(c"return -2^52").unwrap();
     assert_eq!(val, Int53::MIN);
     vm.set_global(c"INT53_MAX", Int53::MAX).unwrap();
     vm.set_global(c"INT53_MIN", Int53::MIN).unwrap();
     assert_eq!(
-        vm.run_code::<&str>(c"return tostring(INT53_MAX)").unwrap(),
+        vm.eval::<&str>(c"return tostring(INT53_MAX)").unwrap(),
         "4.5035996273705e+15"
     );
     assert_eq!(
-        vm.run_code::<&str>(c"return tostring(INT53_MIN)").unwrap(),
+        vm.eval::<&str>(c"return tostring(INT53_MIN)").unwrap(),
         "-4.5035996273705e+15"
     );
-    vm.run_code::<()>(c"assert(INT53_MAX == 2^52-1)").unwrap();
-    vm.run_code::<()>(c"assert(INT53_MIN == -2^52)").unwrap();
+    vm.run(c"assert(INT53_MAX == 2^52-1)").unwrap();
+    vm.run(c"assert(INT53_MIN == -2^52)").unwrap();
     assert_eq!(top + 4, vm.top());
 }

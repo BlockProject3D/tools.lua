@@ -1,4 +1,4 @@
-// Copyright (c) 2025, BlockProject 3D
+// Copyright (c) 2026, BlockProject 3D
 //
 // All rights reserved.
 //
@@ -34,7 +34,7 @@ use bp3d_lua::vm::RootVm;
 
 decl_lib_func! {
     fn dostring(vm: &Vm, code: &str) -> bp3d_lua::vm::Result<()> {
-        let ret = vm.run_code::<()>(code);
+        let ret = vm.run(code);
         println!("Ran code: {}", code);
         ret
     }
@@ -43,16 +43,16 @@ decl_lib_func! {
 #[test]
 fn test_run_string() {
     let vm = RootVm::new();
-    let res = vm.run_code::<()>(c"dostring('test')");
+    let res = vm.run(c"dostring('test')");
     assert!(res.is_err());
     assert_eq!(res.unwrap_err().to_string(), "runtime error: [string \"dostring('test')\"]:1: attempt to call global 'dostring' (a nil value)");
     vm.set_global(c"dostring", RFunction::wrap(dostring))
         .unwrap();
-    assert!(vm.run_code::<()>(c"dostring('test')").is_err());
+    assert!(vm.run(c"dostring('test')").is_err());
     assert!(vm
-        .run_code::<()>(c"dostring('print(\"whatever 123\")')")
+        .run(c"dostring('print(\"whatever 123\")')")
         .is_ok());
-    assert!(vm.run_code::<()>(c"dostring('root = 42')").is_ok());
+    assert!(vm.run(c"dostring('root = 42')").is_ok());
     let val: u32 = vm.get_global("root").unwrap();
     assert_eq!(val, 42);
 }

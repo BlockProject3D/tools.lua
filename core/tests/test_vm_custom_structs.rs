@@ -1,4 +1,4 @@
-// Copyright (c) 2025, BlockProject 3D
+// Copyright (c) 2026, BlockProject 3D
 //
 // All rights reserved.
 //
@@ -76,7 +76,7 @@ fn test_custom_structs_basic() {
     vm.set_global(c"test2", RFunction::wrap(test2)).unwrap();
     vm.set_global(c"test3", RFunction::wrap(test3)).unwrap();
     let out = vm
-        .run_code::<&str>(
+        .eval::<&str>(
             c"
         local test1 = { 'value', 42 }
         local test2 = { name = 'of', value = 64 }
@@ -94,11 +94,11 @@ fn test_custom_structs_basic() {
         },
     )
     .unwrap();
-    let out = vm.run_code::<&str>(c"return test.name").unwrap();
+    let out = vm.eval::<&str>(c"return test.name").unwrap();
     assert_eq!(out, "whatever");
-    let out = vm.run_code::<i32>(c"return test.value").unwrap();
+    let out = vm.eval::<i32>(c"return test.value").unwrap();
     assert_eq!(out, 42);
-    vm.run_code::<()>(
+    vm.run(
         c"
         local t2 = test2('test')
         assert(t2.name == 'test')
@@ -106,7 +106,7 @@ fn test_custom_structs_basic() {
     ",
     )
     .unwrap();
-    vm.run_code::<()>(
+    vm.run(
         c"
         local t2 = test3('test42', 'test2')
         assert(t2.name == 'test42')

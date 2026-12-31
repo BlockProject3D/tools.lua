@@ -1,4 +1,4 @@
-// Copyright (c) 2025, BlockProject 3D
+// Copyright (c) 2026, BlockProject 3D
 //
 // All rights reserved.
 //
@@ -200,8 +200,8 @@ impl Lua {
 impl InData for RunCode {
     fn handle(&mut self, _: &Args, vm: &Vm, out: &DataOut) -> bool {
         match &self.name {
-            Some(name) => Lua::handle_value(vm.run(Code::new(name, self.code.as_bytes())), out),
-            None => Lua::handle_value(vm.run_code(&*self.code), out),
+            Some(name) => Lua::handle_value(vm.eval(Code::new(name, self.code.as_bytes())), out),
+            None => Lua::handle_value(vm.eval(&*self.code), out),
         }
     }
 }
@@ -219,6 +219,6 @@ impl InData for RunFile {
             }
         };
         debug!("Running script file: {:?}...", path);
-        Lua::handle_value(vm.run(script), out)
+        Lua::handle_value(vm.eval(script), out)
     }
 }

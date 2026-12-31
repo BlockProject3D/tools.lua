@@ -1,4 +1,4 @@
-// Copyright (c) 2025, BlockProject 3D
+// Copyright (c) 2026, BlockProject 3D
 //
 // All rights reserved.
 //
@@ -39,25 +39,25 @@ fn test_multi_root_vms_basic() {
     let root1 = RootVm::new();
     let root2 = RootVm::new();
     let handle1 = std::thread::spawn(move || {
-        root1.run_code::<()>(c"function Test() end").unwrap();
+        root1.run(c"function Test() end").unwrap();
         let glb: Function = root1.get_global("Test").unwrap();
-        glb.call::<()>(()).unwrap();
+        glb.call(()).unwrap();
         (Key::<types::Function>::new(glb), root1)
     });
     let handle2 = std::thread::spawn(move || {
-        root2.run_code::<()>(c"function Test2() end").unwrap();
+        root2.run(c"function Test2() end").unwrap();
         let glb: Option<Function> = root2.get_global("Test").unwrap();
         assert!(glb.is_none());
         let glb: Function = root2.get_global("Test2").unwrap();
-        glb.call::<()>(()).unwrap();
+        glb.call(()).unwrap();
         (Key::<types::Function>::new(glb), root2)
     });
     let (key1, root1) = handle1.join().unwrap();
     let (key2, root2) = handle2.join().unwrap();
     let fn1 = key1.push(&root1);
     let fn2 = key2.push(&root2);
-    fn1.call::<()>(()).unwrap();
-    fn2.call::<()>(()).unwrap();
+    fn1.call(()).unwrap();
+    fn2.call(()).unwrap();
 }
 
 #[test]
@@ -66,12 +66,12 @@ fn test_multi_root_vms_panic_1() {
     let root1 = RootVm::new();
     let root2 = RootVm::new();
     let handle1 = std::thread::spawn(move || {
-        root1.run_code::<()>(c"function Test() end").unwrap();
+        root1.run(c"function Test() end").unwrap();
         let glb: Function = root1.get_global("Test").unwrap();
         (Key::<types::Function>::new(glb), root1)
     });
     let handle2 = std::thread::spawn(move || {
-        root2.run_code::<()>(c"function Test2() end").unwrap();
+        root2.run(c"function Test2() end").unwrap();
         let glb: Function = root2.get_global("Test2").unwrap();
         (Key::<types::Function>::new(glb), root2)
     });
@@ -86,12 +86,12 @@ fn test_multi_root_vms_panic_2() {
     let root1 = RootVm::new();
     let root2 = RootVm::new();
     let handle1 = std::thread::spawn(move || {
-        root1.run_code::<()>(c"function Test() end").unwrap();
+        root1.run(c"function Test() end").unwrap();
         let glb: Function = root1.get_global("Test").unwrap();
         (Key::<types::Function>::new(glb), root1)
     });
     let handle2 = std::thread::spawn(move || {
-        root2.run_code::<()>(c"function Test2() end").unwrap();
+        root2.run(c"function Test2() end").unwrap();
         let glb: Function = root2.get_global("Test2").unwrap();
         (Key::<types::Function>::new(glb), root2)
     });
@@ -105,7 +105,7 @@ fn test_multi_root_vms_panic_2() {
 fn test_multi_root_vms_panic_3() {
     let root1 = RootVm::new();
     let handle1 = std::thread::spawn(move || {
-        root1.run_code::<()>(c"function Test() end").unwrap();
+        root1.run(c"function Test() end").unwrap();
         let glb: Function = root1.get_global("Test").unwrap();
         Key::<types::Function>::new(glb)
     });
@@ -119,7 +119,7 @@ fn test_multi_root_vms_panic_3() {
 fn test_multi_root_vms_panic_4() {
     let root1 = RootVm::new();
     let handle1 = std::thread::spawn(move || {
-        root1.run_code::<()>(c"function Test() end").unwrap();
+        root1.run(c"function Test() end").unwrap();
         let glb: Function = root1.get_global("Test").unwrap();
         Key::<types::Function>::new(glb)
     });
@@ -133,7 +133,7 @@ fn test_multi_root_vms_panic_4() {
 fn test_multi_root_vms_panic_5() {
     let key = {
         let root1 = RootVm::new();
-        root1.run_code::<()>(c"function Test() end").unwrap();
+        root1.run(c"function Test() end").unwrap();
         let glb: Function = root1.get_global("Test").unwrap();
         Key::<types::Function>::new(glb)
     };

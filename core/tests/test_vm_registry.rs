@@ -1,4 +1,4 @@
-// Copyright (c) 2025, BlockProject 3D
+// Copyright (c) 2026, BlockProject 3D
 //
 // All rights reserved.
 //
@@ -51,7 +51,7 @@ return obj
 fn test_vm_registry_method() {
     let mut vm = RootVm::new();
     let top = vm.top();
-    let obj: Table = vm.run_code(METHODS).unwrap();
+    let obj: Table = vm.eval(METHODS).unwrap();
     let method = LuaMethod::create(obj, c"greeting").unwrap();
     let str: &str = method.call(&vm, ()).unwrap();
     assert_eq!(str, "Hello this is a test");
@@ -65,7 +65,7 @@ fn test_vm_registry_function() {
     let vm = RootVm::new();
     let top = vm.top();
     let obj: Function = vm
-        .run_code(c"return function() return 'Hello world' end")
+        .eval(c"return function() return 'Hello world' end")
         .unwrap();
     let f = LuaFunction::create(obj);
     assert_eq!(vm.top(), top); // The function should have been popped from the stack following the

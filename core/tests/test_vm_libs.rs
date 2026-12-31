@@ -43,7 +43,7 @@ fn test_vm_lib_lua() {
     Lua::new().build().register(&vm).unwrap();
     Module.register(&vm).unwrap();
     vm.set_global("BP3D_LUA_CRATE_VERSION", VERSION).unwrap();
-    vm.run_code::<()>(
+    vm.run(
         c"
         assert(bp3d.lua.name == 'bp3d-lua')
         assert(bp3d.lua.version == BP3D_LUA_CRATE_VERSION)
@@ -59,12 +59,12 @@ fn test_vm_lib_lua() {
     )
     .unwrap();
     let err = vm
-        .run_code::<()>(c"bp3d.lua.require \"not.existing.file\"")
+        .run(c"bp3d.lua.require \"not.existing.file\"")
         .unwrap_err()
         .into_runtime()
         .unwrap();
     assert_eq!(err.msg(), "rust error: unknown source name not");
-    vm.run_code::<()>(
+    vm.run(
         c"
         local function test()
             bp3d.lua.require \"not.existing.file\"
@@ -77,7 +77,7 @@ fn test_vm_lib_lua() {
     )
     .unwrap();
     let err = vm
-        .run_code::<()>(c"bp3d.lua.module.load('broken', 'broken2')")
+        .run(c"bp3d.lua.module.load('broken', 'broken2')")
         .unwrap_err()
         .into_runtime()
         .unwrap();
@@ -93,7 +93,7 @@ fn test_vm_lib_util() {
     let mut vm = RootVm::new();
     let top = vm.top();
     Util.register(&mut vm).unwrap();
-    vm.run_code::<()>(
+    vm.run(
         c"
         local src = {
             a = 1,
@@ -127,7 +127,7 @@ fn test_vm_lib_util() {
     ",
     )
     .unwrap();
-    vm.run_code::<()>(
+    vm.run(
         c"
         local utf8 = bp3d.util.utf8
         assert(utf8.fromString('abc') ~= nil)
@@ -146,7 +146,7 @@ fn test_vm_lib_util() {
     ",
     )
     .unwrap();
-    vm.run_code::<()>(
+    vm.run(
         c"
         local tbl = { value = 42 }
         local protected = bp3d.util.table.protect(tbl)
@@ -154,7 +154,7 @@ fn test_vm_lib_util() {
     ",
     )
     .unwrap();
-    vm.run_code::<()>(
+    vm.run(
         c"
         local tbl = { value = 42 }
         local protected = bp3d.util.table.protect(tbl)
@@ -162,7 +162,7 @@ fn test_vm_lib_util() {
     ",
     )
     .unwrap_err();
-    vm.run_code::<()>(
+    vm.run(
         c"
         local src = { value = 42, adding = { a = 1 } }
         local dst = { value = 42, adding = { } }
@@ -176,7 +176,7 @@ fn test_vm_lib_util() {
     ",
     )
     .unwrap();
-    vm.run_code::<()>(
+    vm.run(
         c"
         local src = { value = 42, adding = { a = 1 } }
         local dst = bp3d.util.table.copy(src)
@@ -191,7 +191,7 @@ fn test_vm_lib_util() {
     ",
     )
     .unwrap();
-    vm.run_code::<()>(
+    vm.run(
         c"
         local list = { 1, 2, 3, 4 }
         local list2 = { 5, 6, 7, 8 }
@@ -209,7 +209,7 @@ fn test_vm_lib_util() {
 fn test_vm_lib_os_time() {
     let mut vm = RootVm::new();
     bp3d_lua::libs::os::Time.register(&mut vm).unwrap();
-    vm.run_code::<()>(
+    vm.run(
         c"
         time = bp3d.os.time.nowLocal()
         time2 = bp3d.os.time.nowUtc()
@@ -217,7 +217,7 @@ fn test_vm_lib_os_time() {
     )
     .unwrap();
     std::thread::sleep(std::time::Duration::from_millis(500));
-    vm.run_code::<()>(
+    vm.run(
         c"
         local function testDateTime(a, b)
             local ymd = a:getDate()
@@ -245,7 +245,7 @@ fn test_vm_lib_os_time() {
 fn test_vm_lib_os_time_2() {
     let mut vm = RootVm::new();
     bp3d_lua::libs::os::Time.register(&mut vm).unwrap();
-    vm.run_code::<()>(
+    vm.run(
         c"
         local OffsetDateTime = bp3d.os.time.OffsetDateTime
         local dt = OffsetDateTime.new({year = 1900, month = 12, day = 1})
@@ -262,14 +262,14 @@ fn test_vm_lib_os_time_2() {
 fn test_vm_lib_os_instant() {
     let mut vm = RootVm::new();
     bp3d_lua::libs::os::Instant.register(&mut vm).unwrap();
-    vm.run_code::<()>(
+    vm.run(
         c"
         instant = bp3d.os.instant.now()
     ",
     )
     .unwrap();
     std::thread::sleep(std::time::Duration::from_millis(500));
-    vm.run_code::<()>(
+    vm.run(
         c"
         local diff = instant:elapsed()
         assert((diff - 0.5) < 0.2)
@@ -282,14 +282,14 @@ fn test_vm_lib_os_instant() {
 fn test_vm_lib_os() {
     let mut vm = RootVm::new();
     bp3d_lua::libs::os::Compat.register(&mut vm).unwrap();
-    vm.run_code::<()>(
+    vm.run(
         c"
         clock = os.clock()
     ",
     )
     .unwrap();
     std::thread::sleep(std::time::Duration::from_millis(500));
-    vm.run_code::<()>(
+    vm.run(
         c"
         local now = os.clock()
         assert((clock - now) < 0.1)
@@ -297,7 +297,7 @@ fn test_vm_lib_os() {
     )
     .unwrap();
     let s = vm
-        .run_code::<&str>(
+        .eval::<&str>(
             c"
         return os.date('!%H:%M:%S')
     ",
@@ -312,7 +312,7 @@ fn test_vm_lib_os() {
 fn test_vm_lib_debug() {
     let mut vm = RootVm::new();
     bp3d_lua::libs::lua::Debug.register(&mut vm).unwrap();
-    vm.run_code::<()>(
+    vm.run(
         c"
         local debug = bp3d.lua.debug
         local libs = debug.dumpLibs();
@@ -332,27 +332,27 @@ fn test_vm_lib_util_num() {
     let mut vm = RootVm::new();
     Util.register(&mut vm).unwrap();
     let val = vm
-        .run_code::<&str>(c"return bp3d.util.num.toistring(bp3d.util.num.INT53_MAX)")
+        .eval::<&str>(c"return bp3d.util.num.toistring(bp3d.util.num.INT53_MAX)")
         .unwrap();
     assert_eq!(val, "4503599627370495");
     let val = vm
-        .run_code::<&str>(c"return bp3d.util.num.toistring(bp3d.util.num.INT53_MIN)")
+        .eval::<&str>(c"return bp3d.util.num.toistring(bp3d.util.num.INT53_MIN)")
         .unwrap();
     assert_eq!(val, "-4503599627370496");
     let val = vm
-        .run_code::<&str>(c"return bp3d.util.num.toustring(bp3d.util.num.UINT53_MAX)")
+        .eval::<&str>(c"return bp3d.util.num.toustring(bp3d.util.num.UINT53_MAX)")
         .unwrap();
     assert_eq!(val, "9007199254740991");
     let val = vm
-        .run_code::<&str>(c"return bp3d.util.num.toistring(bp3d.util.num.INT64_MIN)")
+        .eval::<&str>(c"return bp3d.util.num.toistring(bp3d.util.num.INT64_MIN)")
         .unwrap();
     assert_eq!(val, "-9223372036854775808");
     let val = vm
-        .run_code::<&str>(c"return bp3d.util.num.toistring(bp3d.util.num.INT64_MAX)")
+        .eval::<&str>(c"return bp3d.util.num.toistring(bp3d.util.num.INT64_MAX)")
         .unwrap();
     assert_eq!(val, "9223372036854775807");
     let val = vm
-        .run_code::<&str>(c"return bp3d.util.num.toustring(bp3d.util.num.UINT64_MAX)")
+        .eval::<&str>(c"return bp3d.util.num.toustring(bp3d.util.num.UINT64_MAX)")
         .unwrap();
     assert_eq!(val, "18446744073709551615");
 }
@@ -362,5 +362,5 @@ fn test_vm_lib_util_table_update() {
     let mut vm = RootVm::new();
     Util.register(&mut vm).unwrap();
     Files.register(&mut vm).unwrap();
-    vm.run::<()>(Script::from_path("tests/lua/util_table_update.lua").unwrap()).unwrap();
+    vm.run(Script::from_path("tests/lua/util_table_update.lua").unwrap()).unwrap();
 }

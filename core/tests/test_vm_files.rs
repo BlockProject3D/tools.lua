@@ -1,4 +1,4 @@
-// Copyright (c) 2025, BlockProject 3D
+// Copyright (c) 2026, BlockProject 3D
 //
 // All rights reserved.
 //
@@ -38,18 +38,18 @@ fn test_vm_files() {
     Files.register(&vm).unwrap();
     set_chroot(&vm, Path::new("/root")); // for testing only
     let path: SandboxPath = vm
-        .run_code(c"return bp3d.files.Path.new('/myfile')")
+        .eval(c"return bp3d.files.Path.new('/myfile')")
         .unwrap();
     let path = path.to_path(&vm).unwrap();
     assert_eq!(path, Path::new("/root/myfile"));
     let spath: SandboxPath = vm
-        .run_code(c"return bp3d.files.Path.new('/data'):join('myfile'):withExtension('txt')")
+        .eval(c"return bp3d.files.Path.new('/data'):join('myfile'):withExtension('txt')")
         .unwrap();
     let path = spath.to_path(&vm).unwrap();
     assert_eq!(path, Path::new("/root/data/myfile.txt"));
     let path = spath.to_str(&vm).unwrap();
     assert_eq!(path, "/data/myfile.txt");
-    let path: SandboxPath = vm.run_code(c"return bp3d.files.Path.new('/')").unwrap();
+    let path: SandboxPath = vm.eval(c"return bp3d.files.Path.new('/')").unwrap();
     let path = path.to_path(&vm).unwrap();
     assert_eq!(path, Path::new("/root"));
 }
@@ -59,20 +59,13 @@ fn test_vm_files_security() {
     let vm = RootVm::new();
     Files.register(&vm).unwrap();
     set_chroot(&vm, Path::new("/root")); // for testing only
-    vm.run_code::<()>(c"return bp3d.files.Path.new('../myfile')")
-        .unwrap_err();
-    vm.run_code::<()>(c"return bp3d.files.Path.new('/../myfile')")
-        .unwrap_err();
-    vm.run_code::<()>(c"return bp3d.files.Path.new('/./../myfile')")
-        .unwrap_err();
-    vm.run_code::<()>(c"return bp3d.files.Path.new('.././myfile/.')")
-        .unwrap_err();
-    vm.run_code::<()>(c"return bp3d.files.Path.new('/data/../myfile')")
-        .unwrap();
-    vm.run_code::<()>(c"return bp3d.files.Path.new('/data/../../myfile')")
-        .unwrap_err();
-    vm.run_code::<()>(c"return bp3d.files.Path.new('/../data/myfile')")
-        .unwrap_err();
+    vm.run(c"return bp3d.files.Path.new('../myfile')").unwrap_err();
+    vm.run(c"return bp3d.files.Path.new('/../myfile')").unwrap_err();
+    vm.run(c"return bp3d.files.Path.new('/./../myfile')").unwrap_err();
+    vm.run(c"return bp3d.files.Path.new('.././myfile/.')").unwrap_err();
+    vm.run(c"return bp3d.files.Path.new('/data/../myfile')").unwrap();
+    vm.run(c"return bp3d.files.Path.new('/data/../../myfile')").unwrap_err();
+    vm.run(c"return bp3d.files.Path.new('/../data/myfile')").unwrap_err();
 }
 
 #[test]
@@ -139,7 +132,7 @@ fn test_vm_simple_chroot() {
     Files.register(&vm).unwrap();
     set_chroot(&vm, Path::new("."));
     let path: SandboxPath = vm
-        .run_code(c"return bp3d.files.Path.new('/myfile')")
+        .eval(c"return bp3d.files.Path.new('/myfile')")
         .unwrap();
     let path = path.to_path(&vm).unwrap();
     assert_eq!(path, Path::new("./myfile"));
@@ -151,7 +144,7 @@ fn test_vm_simple_chroot2() {
     Files.register(&vm).unwrap();
     set_chroot(&vm, Path::new("./"));
     let path: SandboxPath = vm
-        .run_code(c"return bp3d.files.Path.new('/myfile')")
+        .eval(c"return bp3d.files.Path.new('/myfile')")
         .unwrap();
     let path = path.to_path(&vm).unwrap();
     assert_eq!(path, Path::new("./myfile"));

@@ -1,4 +1,4 @@
-// Copyright (c) 2025, BlockProject 3D
+// Copyright (c) 2026, BlockProject 3D
 //
 // All rights reserved.
 //
@@ -140,35 +140,13 @@ impl Vm {
         R::from_lua(self, -1)
     }
 
-    pub fn run_code<'a, R: FromLua<'a>>(&'a self, code: impl LoadString) -> crate::vm::Result<R> {
-        let l = self.as_ptr();
-        unsafe {
-            // Push error handler and the get the stack position of it.
-            let handler_pos = push_error_handler(l);
-            // Push the lua code.
-            let res = code.load_string(l);
-            if res != ThreadStatus::Ok {
-                lua_remove(l, handler_pos);
-            }
-            handle_syntax_error(self, res)?;
-            pcall(self, 0, R::num_values() as _, handler_pos)?;
-        }
-        // Read and return the result of the function from the stack.
-        FromLua::from_lua(self, -(R::num_values() as i32))
+    pub fn run(&self, obj: impl Load) -> crate::vm::Result<()> {
+        self.eval(obj)
     }
 
-    pub fn load_code(&self, code: impl LoadString) -> crate::vm::Result<Function<'_>> {
+    pub fn eval<'a, R: FromLua<'a>>(&'a self, obj: impl Load) -> crate::vm::Result<R> {
         let l = self.as_ptr();
-        unsafe {
-            // Push the lua code.
-            let res = code.load_string(l);
-            handle_syntax_error(self, res)?;
-            Ok(FromLua::from_lua_unchecked(self, -1))
-        }
-    }
-
-    pub fn run<'a, R: FromLua<'a>>(&'a self, obj: impl Load) -> crate::vm::Result<R> {
-        let l = self.as_ptr();
+        // Push error handler and the get the stack position of it.
         let handler_pos = unsafe { push_error_handler(l) };
         let res = obj.load(l);
         unsafe {

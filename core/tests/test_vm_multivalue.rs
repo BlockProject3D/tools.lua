@@ -1,4 +1,4 @@
-// Copyright (c) 2025, BlockProject 3D
+// Copyright (c) 2026, BlockProject 3D
 //
 // All rights reserved.
 //
@@ -33,7 +33,7 @@ use bp3d_lua::vm::RootVm;
 #[test]
 fn test_vm_multivalue() {
     let vm = RootVm::new();
-    let (i, n): (i32, &str) = vm.run_code(c"return 123, 'this is a test'").unwrap();
+    let (i, n): (i32, &str) = vm.eval(c"return 123, 'this is a test'").unwrap();
     assert_eq!(i, 123);
     assert_eq!(n, "this is a test");
 }

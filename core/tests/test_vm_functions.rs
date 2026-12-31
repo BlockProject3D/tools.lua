@@ -1,4 +1,4 @@
-// Copyright (c) 2025, BlockProject 3D
+// Copyright (c) 2026, BlockProject 3D
 //
 // All rights reserved.
 //
@@ -36,11 +36,11 @@ fn test_vm_function_1_arg() {
     let mut vm = RootVm::new();
     let top = vm.top();
     let f: Function = vm
-        .run_code(c"return function(value) return 'this is a test ' .. value end")
+        .eval(c"return function(value) return 'this is a test ' .. value end")
         .unwrap();
-    let str: &str = f.call(42.42).unwrap();
+    let str: &str = f.eval(42.42).unwrap();
     assert_eq!(str, "this is a test 42.42");
-    let str: &str = f.call(42).unwrap();
+    let str: &str = f.eval(42).unwrap();
     assert_eq!(str, "this is a test 42");
     assert_eq!(vm.top(), top + 3); // Function + 2 results
     vm.clear();
@@ -50,10 +50,10 @@ fn test_vm_function_1_arg() {
 fn test_vm_function_2_args() {
     let mut vm = RootVm::new();
     let top = vm.top();
-    let f: Function = vm.run_code(c"return function(value, value2) return 'this ' .. value .. ' is a test ' .. tostring(value2) end").unwrap();
-    let str: &str = f.call((42.42, false)).unwrap();
+    let f: Function = vm.eval(c"return function(value, value2) return 'this ' .. value .. ' is a test ' .. tostring(value2) end").unwrap();
+    let str: &str = f.eval((42.42, false)).unwrap();
     assert_eq!(str, "this 42.42 is a test false");
-    let str: &str = f.call((42, true)).unwrap();
+    let str: &str = f.eval((42, true)).unwrap();
     assert_eq!(str, "this 42 is a test true");
     assert_eq!(vm.top(), top + 3); // Function + 2 results
     vm.clear();

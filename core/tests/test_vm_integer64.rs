@@ -1,4 +1,4 @@
-// Copyright (c) 2025, BlockProject 3D
+// Copyright (c) 2026, BlockProject 3D
 //
 // All rights reserved.
 //
@@ -35,15 +35,15 @@ use bp3d_lua::vm::RootVm;
 fn test_vm_u64() {
     let vm = RootVm::new();
     let top = vm.top();
-    let val: u64 = vm.run_code(c"return 2ULL^64ULL-1ULL").unwrap();
+    let val: u64 = vm.eval(c"return 2ULL^64ULL-1ULL").unwrap();
     assert!(check_type_equals(&vm, -1, Type::Cdata).is_ok());
     assert_eq!(val, u64::MAX);
     vm.set_global(c"UINT64_MAX", u64::MAX).unwrap();
     assert_eq!(
-        vm.run_code::<&str>(c"return tostring(UINT64_MAX)").unwrap(),
+        vm.eval::<&str>(c"return tostring(UINT64_MAX)").unwrap(),
         "18446744073709551615ULL"
     );
-    vm.run_code::<()>(c"assert(UINT64_MAX == 2ULL^64ULL-1ULL)")
+    vm.run(c"assert(UINT64_MAX == 2ULL^64ULL-1ULL)")
         .unwrap();
     assert_eq!(top + 2, vm.top());
 }
@@ -52,25 +52,25 @@ fn test_vm_u64() {
 fn test_vm_i64() {
     let vm = RootVm::new();
     let top = vm.top();
-    let val: i64 = vm.run_code(c"return 2LL^63LL-1LL").unwrap();
+    let val: i64 = vm.eval(c"return 2LL^63LL-1LL").unwrap();
     assert!(check_type_equals(&vm, -1, Type::Cdata).is_ok());
     assert_eq!(val, i64::MAX);
-    let val: i64 = vm.run_code(c"return -2LL^63LL").unwrap();
+    let val: i64 = vm.eval(c"return -2LL^63LL").unwrap();
     assert!(check_type_equals(&vm, -1, Type::Cdata).is_ok());
     assert_eq!(val, i64::MIN);
     vm.set_global(c"INT64_MAX", i64::MAX).unwrap();
     vm.set_global(c"INT64_MIN", i64::MIN).unwrap();
     assert_eq!(
-        vm.run_code::<&str>(c"return tostring(INT64_MAX)").unwrap(),
+        vm.eval::<&str>(c"return tostring(INT64_MAX)").unwrap(),
         "9223372036854775807LL"
     );
     assert_eq!(
-        vm.run_code::<&str>(c"return tostring(INT64_MIN)").unwrap(),
+        vm.eval::<&str>(c"return tostring(INT64_MIN)").unwrap(),
         "-9223372036854775808LL"
     );
-    vm.run_code::<()>(c"assert(INT64_MAX == 2LL^63LL-1LL)")
+    vm.run(c"assert(INT64_MAX == 2LL^63LL-1LL)")
         .unwrap();
-    vm.run_code::<()>(c"assert(INT64_MIN == -2LL^63LL)")
+    vm.run(c"assert(INT64_MIN == -2LL^63LL)")
         .unwrap();
     assert_eq!(top + 4, vm.top());
 }
@@ -79,8 +79,8 @@ fn test_vm_i64() {
 fn test_vm_i64_any() {
     let vm = RootVm::new();
     let top = vm.top();
-    let val: Any = vm.run_code(c"return 2ULL^64ULL-1ULL").unwrap();
-    let val2: Any = vm.run_code(c"return 2LL^63LL-1LL").unwrap();
+    let val: Any = vm.eval(c"return 2ULL^64ULL-1ULL").unwrap();
+    let val2: Any = vm.eval(c"return 2LL^63LL-1LL").unwrap();
     assert_eq!(val.ty(), Type::Cdata);
     assert_eq!(val, Any::UInt64(u64::MAX));
     assert_eq!(val2.ty(), Type::Cdata);

@@ -1,4 +1,4 @@
-// Copyright (c) 2025, BlockProject 3D
+// Copyright (c) 2026, BlockProject 3D
 //
 // All rights reserved.
 //
@@ -41,8 +41,8 @@ decl_lib_func! {
     fn run_string(vm: &Vm, s: &str, chunkname: Option<&str>) -> crate::vm::Result<UncheckedAnyReturn> {
         let top = vm.top();
         let ret = match chunkname {
-            None => vm.run_code::<AnyParam>(s),
-            Some(name) => vm.run::<AnyParam>(Code::new(name, s.as_bytes()))
+            None => vm.eval::<AnyParam>(s),
+            Some(name) => vm.eval::<AnyParam>(Code::new(name, s.as_bytes()))
         };
         ret.map(|_| unsafe { UncheckedAnyReturn::new(vm, (vm.top() - top) as _) })
     }
@@ -51,7 +51,7 @@ decl_lib_func! {
 decl_lib_func! {
     fn load_string<'a>(vm: &Vm, s: &str, chunkname: Option<&str>) -> (Option<Function<'a>>, Option<String>) {
         match chunkname {
-            None => match vm.load_code(s) {
+            None => match vm.load(s) {
                 Ok(v) => (Some(v), None),
                 Err(v) => (None, Some(v.to_string()))
             },
@@ -100,7 +100,7 @@ decl_lib_func! {
         let path = path.to_path(vm).map_err(|_| Error::Sandbox)?;
         let script = Script::from_path(path)?;
         let top = vm.top();
-        vm.run::<AnyParam>(script)?;
+        vm.eval::<AnyParam>(script)?;
         unsafe { Ok(UncheckedAnyReturn::new(vm, (vm.top() - top) as _)) }
     }
 }
