@@ -5,6 +5,6 @@ edition = "2024"
 publish = true
 
 [dependencies]
-bp3d-os = { version = "2.3.3", features = ["fs"] }
+bp3d-os = { version = "2.3.5", features = ["fs"] }
 phf = { version = "0.14.0", features = ["macros"] }
 cc = "1.16.0"
